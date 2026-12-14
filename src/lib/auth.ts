@@ -109,6 +109,9 @@ export const auth = betterAuth({
   rateLimit: {
     enabled: true,
     storage: "database",
+    // Lowercase table name: MySQL on Windows (lower_case_table_names=1) stores
+    // "rateLimit" as "ratelimit", which then fails Better Auth's schema check.
+    modelName: "ratelimit",
     window: 60,
     max: 100,
     customRules: {

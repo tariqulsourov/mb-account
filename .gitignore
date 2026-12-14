@@ -43,3 +43,6 @@ next-env.d.ts
 # keep the template
 !.env.example
 _to_delete/
+
+# local Claude/editor settings
+/.claude/
