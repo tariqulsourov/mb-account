@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fdf2f6;
+  --color-brand-100: #fbe4ee;
+  --color-brand-500: #c2416f;
+  --color-brand-600: #a8325c;
+  --color-brand-700: #8a274b;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Bengali", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  @apply bg-brand-50/60 text-neutral-900;
+}

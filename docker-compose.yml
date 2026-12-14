@@ -1,0 +1,17 @@
+# Local MySQL for development:  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: mb_root_dev_password
+      MYSQL_DATABASE: mb_account
+      MYSQL_USER: mb
+      MYSQL_PASSWORD: mb_dev_password
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - mb_mysqldata:/var/lib/mysql
+volumes:
+  mb_mysqldata:
