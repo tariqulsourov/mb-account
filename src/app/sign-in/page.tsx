@@ -32,6 +32,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <PhoneOtpForm callbackURL={callbackURL} />
 
         <p className="text-xs leading-relaxed text-neutral-500">
+          Already have an account with your mobile number? Sign in with the number, then connect Google from your
+          account page, so you keep one account.
+        </p>
+
+        <p className="text-xs leading-relaxed text-neutral-500">
           By continuing you agree to Modern Beauty BD&apos;s Terms and Privacy Policy.
         </p>
       </div>

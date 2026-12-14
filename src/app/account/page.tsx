@@ -54,7 +54,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         {!user.phoneNumber && (
           <section className="space-y-2">
             <h2 className="text-sm font-semibold">Add your mobile number</h2>
-            <p className="text-xs text-neutral-500">Used for order updates and to sign in with a code.</p>
+            <p className="text-xs text-neutral-500">
+              Used for order updates and to sign in with a code. Signed up with this number before? Verifying it here
+              joins both accounts into this one.
+            </p>
             <PhoneOtpForm mode="add" />
           </section>
         )}

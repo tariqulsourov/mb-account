@@ -6,7 +6,7 @@
 import { getMigrations } from "better-auth/db/migration";
 import { auth } from "../src/lib/auth";
 import { pool } from "../src/lib/db";
-import { SMS_OTP_LOG_DDL } from "../src/lib/otp-throttle";
+import { ensureSmsOtpLogSchema } from "../src/lib/otp-throttle";
 
 async function main() {
   const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(auth.options);
@@ -14,7 +14,7 @@ async function main() {
   console.log(pending.length ? `Better Auth: ${pending.join(", ")}` : "Better Auth: schema up to date");
   await runMigrations();
 
-  await pool.query(SMS_OTP_LOG_DDL);
+  await ensureSmsOtpLogSchema();
   console.log("sms_otp_log: ok");
 }
 

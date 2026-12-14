@@ -23,7 +23,7 @@ npm install
 docker compose up -d
 
 # 2. Settings
-copy .env.example .env
+copy .env.example .env   # skip if .env already exists
 #    Open .env and set BETTER_AUTH_SECRET (command is in the file),
 #    GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.
 
@@ -64,7 +64,17 @@ Then update `DATABASE_URL` in `.env` if your user, password or port differ.
 - Only real BD mobile prefixes (013–019) are accepted.
 - 6-digit code, valid 5 minutes, 3 wrong tries then a new code is needed.
 - The first successful verification of a new number **creates the account**. Phone-only users get a placeholder email (`8801…@phone.modernbeautybd.invalid`) that is never shown or emailed.
-- **Limits** (protect your SMS balance): 1 SMS per number per 60 s, 5 per number per day, 20 per IP per day, plus Better Auth's per-IP rate limiting. Change these in `.env`.
+- **Limits** (protect your SMS balance): 1 SMS per number per 60 s, 5 per number per day, 20 per IP per day, plus Better Auth's per-IP rate limiting. Change these in `.env`. The check runs under a database lock, so parallel requests can't slip past it. If the SMS gateway fails, that send doesn't count against the daily limits.
+
+## One customer, one account
+
+- **Phone user connects Google** (account page): the Google account is linked. If the account still has the placeholder email, the verified Gmail address replaces it. The name and photo are filled in only if empty, never overwritten.
+- **Phone user signs in with Google on the sign-in page by mistake**: a second account is created. When they add their mobile number on that account page, the code proves the number is theirs, and the old phone-only account is **merged** into the signed-in one and removed (`src/lib/account-link.ts`). If the number belongs to an account that has its own Google login, nothing is merged.
+- When you add tables that reference `user.id` (orders, addresses, …), add them to `USER_OWNED_TABLES` in `src/lib/account-link.ts` so merging moves their rows too.
+
+## Client IP behind a proxy
+
+Rate limits and the per-IP SMS limit need the real visitor IP. In production set `TRUSTED_IP_HEADER` to the header your proxy sets (`cf-connecting-ip` for Cloudflare, `x-real-ip` for Nginx with `proxy_set_header X-Real-IP $remote_addr;`). If you use an `x-forwarded-for` chain, also list your proxies in `TRUSTED_PROXIES`; otherwise a chain is ignored, so visitors can't fake their IP.
 
 ### Going live with a real SMS gateway
 
@@ -75,7 +85,8 @@ Using another gateway (SSL Wireless, Alpha SMS, …)? Add a small function in `s
 ## Project layout
 
 ```
-src/lib/auth.ts              Better Auth config: Google, phone OTP, limits, hooks
+src/lib/auth.ts              Better Auth config: Google, phone OTP, limits, hooks, /account/add-phone
+src/lib/account-link.ts      Google profile sync on link, merging duplicate phone accounts
 src/lib/phone.ts             BD number normalization / validation
 src/lib/sms/index.ts         SMS gateways (console, BulkSMSBD)
 src/lib/otp-throttle.ts      Per-number / per-IP OTP limits
@@ -100,6 +111,5 @@ tests/                       Unit tests (npm test)
 ## Next steps (planned)
 
 1. Single sign-on into WordPress/WooCommerce (this app acts as an OpenID Connect provider)
-2. Copy the Google email onto phone-only accounts when they connect Google
-3. Order sync from WooCommerce (webhooks + REST API), order history page
-4. Saved addresses, then skin-concern posts with image upload
+2. Order sync from WooCommerce (webhooks + REST API), order history page
+3. Saved addresses, then skin-concern posts with image upload

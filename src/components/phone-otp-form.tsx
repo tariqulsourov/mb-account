@@ -64,14 +64,19 @@ export function PhoneOtpForm({ mode = "sign-in", callbackURL = "/account" }: { m
     }
     setLoading(true);
     setError(null);
-    const { error } = await authClient.phoneNumber.verify({
-      phoneNumber: phone,
-      code,
-      ...(mode === "add" ? { updatePhoneNumber: true } : {}),
-    });
+    // "add" uses our own endpoint, which also merges an earlier phone-only account
+    // for the same number into this one (see src/lib/account-link.ts).
+    const { error } =
+      mode === "add"
+        ? await authClient.$fetch<{ status: boolean; merged: boolean }>("/account/add-phone", {
+            method: "POST",
+            body: { phoneNumber: phone, code },
+          })
+        : await authClient.phoneNumber.verify({ phoneNumber: phone, code });
     if (error) {
       setLoading(false);
-      setError(friendlyError(error.code, error.message));
+      // Better Auth puts the error body (incl. `code`) on the error object.
+      setError(friendlyError((error as { code?: string }).code, error.message));
       return;
     }
     if (mode === "add") {
@@ -165,7 +170,9 @@ function friendlyError(code: string | undefined, message: string | undefined): s
     case "TOO_MANY_ATTEMPTS":
       return "Too many wrong attempts. Please request a new code.";
     case "PHONE_NUMBER_EXIST":
-      return "This number is already used by another account.";
+      return "This number is already used by another account. Sign in with this number to use that account.";
+    case "PHONE_ALREADY_SET":
+      return "Your account already has a mobile number.";
     default:
       return message ?? "Verification failed. Please try again.";
   }
